@@ -1,7 +1,7 @@
 'use client'
 
 /* ============================================================
-   BrimBT Design — ProductGrid Component
+   BrinmBT Design — ProductGrid Component
    File: src/components/products/ProductGrid.tsx
    ============================================================ */
 

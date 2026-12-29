@@ -1,202 +1,128 @@
+'use client'
+
 /* ============================================================
-   BrimBT Design — Cart Store
+   BrimBT Design — Cart Store (Zustand)
    File: src/store/cartStore.ts
    ============================================================ */
 
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import type { CartItem, Product } from '@/types'
+import type { Product, CartItem } from '@/types'
 
-// ── 1. STATE SHAPE ─────────────────────────────────────────
+// ── 1. STATE INTERFACE ─────────────────────────────────────
 
 interface CartState {
-  items: CartItem[]
-
-  // ── Computed values (derived from items) ─────────────────
-  totalItems: number
-  subtotal: number
-
-  // ── UI state ─────────────────────────────────────────────
+  items:      CartItem[]
   isCartOpen: boolean
 
-  // ── Actions ──────────────────────────────────────────────
-  addItem:        (product: Product, selectedSize: string, quantity?: number) => void
-  removeItem:     (productId: string, selectedSize: string) => void
-  updateQuantity: (productId: string, selectedSize: string, quantity: number) => void
+  // ── Computed ─────────────────────────────────────────────
+  totalItems: number
+  subtotal:   number
+
+  // ── Mutations ────────────────────────────────────────────
+  addItem:        (product: Product, size: string, qty?: number) => void
+  removeItem:     (productId: string, size: string) => void
+  updateQuantity: (productId: string, size: string, qty: number) => void
   clearCart:      () => void
-  toggleCart:     () => void
+
+  // ── UI ───────────────────────────────────────────────────
   openCart:       () => void
   closeCart:      () => void
+  toggleCart:     () => void
 }
 
-// ── 2. HELPERS ─────────────────────────────────────────────
+// ── 2. COMPUTED HELPERS ────────────────────────────────────
 
-/** Recalculate totalItems and subtotal from the items array */
-function computeTotals(items: CartItem[]): { totalItems: number; subtotal: number } {
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
-  const subtotal   = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+function computeTotals(items: CartItem[]) {
+  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0)
+  const subtotal   = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0)
   return { totalItems, subtotal }
 }
 
-/** Round to 2 decimal places to avoid floating point errors */
-function round(value: number): number {
-  return Math.round(value * 100) / 100
-}
-
-// ── 3. STORE DEFINITION ────────────────────────────────────
+// ── 3. STORE ───────────────────────────────────────────────
 
 export const useCartStore = create<CartState>()(
-  // persist middleware saves cart to localStorage automatically
   persist(
     (set, get) => ({
-      // ── Initial state ───────────────────────────────────
-      items:       [],
-      totalItems:  0,
-      subtotal:    0,
-      isCartOpen:  false,
+      items:      [],
+      isCartOpen: false,
+      totalItems: 0,
+      subtotal:   0,
 
-      // ── addItem ─────────────────────────────────────────
-      // Adds a product to cart. If the same product+size already
-      // exists, it increments the quantity instead of duplicating.
-      addItem: (product, selectedSize, quantity = 1) => {
+      // ── Add Item ─────────────────────────────────────────
+      addItem: (product, size, qty = 1) => {
         const { items } = get()
-
         const existingIndex = items.findIndex(
-          (item) =>
-            item.product.id === product.id &&
-            item.selectedSize === selectedSize
+          (i) => i.product.id === product.id && i.selectedSize === size
         )
 
-        let updatedItems: CartItem[]
+        let newItems: CartItem[]
 
         if (existingIndex >= 0) {
-          // Product+size already in cart — just bump quantity
-          updatedItems = items.map((item, index) =>
-            index === existingIndex
-              ? { ...item, quantity: item.quantity + quantity }
+          // Increment existing
+          newItems = items.map((item, idx) =>
+            idx === existingIndex
+              ? { ...item, quantity: item.quantity + qty }
               : item
           )
         } else {
-          // New entry
-          updatedItems = [...items, { product, selectedSize, quantity }]
+          // Add new entry
+          newItems = [...items, { product, selectedSize: size, quantity: qty }]
         }
 
-        const { totalItems, subtotal } = computeTotals(updatedItems)
-
-        set({
-          items: updatedItems,
-          totalItems,
-          subtotal: round(subtotal),
-          isCartOpen: true,   // auto-open cart drawer on add
-        })
+        set({ items: newItems, isCartOpen: true, ...computeTotals(newItems) })
       },
 
-      // ── removeItem ──────────────────────────────────────
-      // Removes a specific product+size combo from the cart entirely
-      removeItem: (productId, selectedSize) => {
-        const updatedItems = get().items.filter(
-          (item) =>
-            !(item.product.id === productId && item.selectedSize === selectedSize)
+      // ── Remove Item ──────────────────────────────────────
+      removeItem: (productId, size) => {
+        const newItems = get().items.filter(
+          (i) => !(i.product.id === productId && i.selectedSize === size)
         )
-
-        const { totalItems, subtotal } = computeTotals(updatedItems)
-
-        set({
-          items: updatedItems,
-          totalItems,
-          subtotal: round(subtotal),
-        })
+        set({ items: newItems, ...computeTotals(newItems) })
       },
 
-      // ── updateQuantity ──────────────────────────────────
-      // Sets a specific quantity for a product+size.
-      // If quantity reaches 0, the item is removed.
-      updateQuantity: (productId, selectedSize, quantity) => {
-        if (quantity <= 0) {
-          get().removeItem(productId, selectedSize)
+      // ── Update Quantity ──────────────────────────────────
+      updateQuantity: (productId, size, qty) => {
+        if (qty < 1) {
+          // Treat as remove
+          get().removeItem(productId, size)
           return
         }
-
-        const updatedItems = get().items.map((item) =>
-          item.product.id === productId && item.selectedSize === selectedSize
-            ? { ...item, quantity }
-            : item
+        const newItems = get().items.map((i) =>
+          i.product.id === productId && i.selectedSize === size
+            ? { ...i, quantity: qty }
+            : i
         )
-
-        const { totalItems, subtotal } = computeTotals(updatedItems)
-
-        set({
-          items: updatedItems,
-          totalItems,
-          subtotal: round(subtotal),
-        })
+        set({ items: newItems, ...computeTotals(newItems) })
       },
 
-      // ── clearCart ───────────────────────────────────────
-      // Empties the cart completely (called after successful order)
+      // ── Clear Cart ───────────────────────────────────────
       clearCart: () => {
-        set({
-          items:      [],
-          totalItems: 0,
-          subtotal:   0,
-        })
+        set({ items: [], totalItems: 0, subtotal: 0 })
       },
 
-      // ── Cart drawer UI ──────────────────────────────────
-      toggleCart: () => set((state) => ({ isCartOpen: !state.isCartOpen })),
-      openCart:   () => set({ isCartOpen: true }),
+      // ── UI ───────────────────────────────────────────────
+      openCart:   () => set({ isCartOpen: true  }),
       closeCart:  () => set({ isCartOpen: false }),
+      toggleCart: () => set((s) => ({ isCartOpen: !s.isCartOpen })),
     }),
-
-    // ── Persist config ────────────────────────────────────
     {
-      name:    'brimbt-cart',          // localStorage key
+      name:    'brimbt-cart',
       storage: createJSONStorage(() => localStorage),
-
-      // Only persist the cart items — not the UI state (isCartOpen)
-      partialize: (state) => ({ items: state.items }),
-
-      // After rehydrating from localStorage, recompute totals
+      // Only persist the cart items — not UI state
+      partialize: (state) => ({
+        items:      state.items,
+        totalItems: state.totalItems,
+        subtotal:   state.subtotal,
+      }),
+      // Re-compute derived values on rehydration
       onRehydrateStorage: () => (state) => {
         if (state) {
           const { totalItems, subtotal } = computeTotals(state.items)
           state.totalItems = totalItems
-          state.subtotal   = round(subtotal)
+          state.subtotal   = subtotal
         }
       },
     }
   )
 )
-
-// ── 4. SELECTOR HOOKS ──────────────────────────────────────
-// These are convenience hooks so components don't re-render
-// unless the specific value they care about changes.
-
-/** Returns true if a specific product+size is already in the cart */
-export function useIsInCart(productId: string, selectedSize: string): boolean {
-  return useCartStore((state) =>
-    state.items.some(
-      (item) => item.product.id === productId && item.selectedSize === selectedSize
-    )
-  )
-}
-
-/** Returns the quantity of a specific product+size in the cart */
-export function useItemQuantity(productId: string, selectedSize: string): number {
-  return useCartStore((state) => {
-    const item = state.items.find(
-      (i) => i.product.id === productId && i.selectedSize === selectedSize
-    )
-    return item?.quantity ?? 0
-  })
-}
-
-/** Returns formatted subtotal string e.g. "$142.00" */
-export function useFormattedSubtotal(): string {
-  return useCartStore((state) =>
-    new Intl.NumberFormat('en-US', {
-      style:    'currency',
-      currency: 'USD',
-    }).format(state.subtotal)
-  )
-}

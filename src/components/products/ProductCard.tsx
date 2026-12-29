@@ -1,7 +1,7 @@
 'use client'
 
 /* ============================================================
-   BrimBT Design — ProductCard Component
+   BrinmBT Design — ProductCard Component
    File: src/components/products/ProductCard.tsx
    ============================================================ */
 

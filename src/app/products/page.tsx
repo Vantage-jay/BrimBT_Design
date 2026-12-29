@@ -1,12 +1,12 @@
 'use client'
 
 /* ============================================================
-   BrimBT Design — Product Listings Page
+   BrinmBT Design — Product Listings Page
    File: src/app/products/page.tsx
    ============================================================ */
 
-import { useState, useMemo, useCallback, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useMemo, useCallback, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { SlidersHorizontal, X, ChevronDown, ChevronUp } from 'lucide-react'
 import ProductGrid from '@/components/products/ProductGrid'
@@ -17,18 +17,18 @@ import clsx from 'clsx'
 // Replace with real API fetch later
 
 const ALL_PRODUCTS: Product[] = [
-  { id:'1',  name:'Silk Body Wrap Dress',    brand:'BrimBT Studio',   slug:'silk-body-wrap-dress',    category:'clothing',   description:'Luxurious silk wrap dress.',        price:189, badge:'new',   images:[{url:'',alt:''}], variants:[{size:'XS',stock:4},{size:'S',stock:8},{size:'M',stock:6},{size:'L',stock:3}],   rating:4.9, reviewCount:124, isFeatured:true,  isNew:true,  createdAt:'2026-01-01' },
-  { id:'2',  name:'Cloud Runner Sneakers',   brand:'BrimBT Footwear', slug:'cloud-runner-sneakers',   category:'footwear',   description:'Ultra-light sneakers.',             price:142, originalPrice:180, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'38',stock:5},{size:'39',stock:7},{size:'40',stock:4},{size:'41',stock:2}], rating:4.8, reviewCount:89,  isFeatured:true,  isNew:false, createdAt:'2026-01-05' },
-  { id:'3',  name:'Linen Wide Leg Set',      brand:'BrimBT Studio',   slug:'linen-wide-leg-set',      category:'clothing',   description:'Breathable linen co-ord set.',      price:224, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:6},{size:'M',stock:9},{size:'L',stock:5},{size:'XL',stock:3}],  rating:4.7, reviewCount:67,  isFeatured:true,  isNew:false, createdAt:'2026-01-10' },
-  { id:'4',  name:'Sculptured Heel Mule',    brand:'BrimBT Footwear', slug:'sculptured-heel-mule',    category:'footwear',   description:'Architectural heel mule.',          price:165, badge:'hot',  images:[{url:'',alt:''}], variants:[{size:'36',stock:3},{size:'37',stock:5},{size:'38',stock:4},{size:'39',stock:6}], rating:4.9, reviewCount:102, isFeatured:true,  isNew:false, createdAt:'2026-01-12' },
-  { id:'5',  name:'Ribbed Bodysuit',         brand:'BrimBT Studio',   slug:'ribbed-bodysuit',         category:'clothing',   description:'Seamless ribbed bodysuit.',         price:89,  badge:'new',  images:[{url:'',alt:''}], variants:[{size:'XS',stock:6},{size:'S',stock:10},{size:'M',stock:8},{size:'L',stock:4}],  rating:4.6, reviewCount:58,  isFeatured:false, isNew:true,  createdAt:'2026-01-15' },
-  { id:'6',  name:'Platform Chelsea Boot',   brand:'BrimBT Footwear', slug:'platform-chelsea-boot',   category:'footwear',   description:'Chunky platform Chelsea boot.',     price:198, badge:null,   images:[{url:'',alt:''}], variants:[{size:'37',stock:4},{size:'38',stock:6},{size:'39',stock:5},{size:'40',stock:3}], rating:4.7, reviewCount:43,  isFeatured:false, isNew:false, createdAt:'2026-01-18' },
-  { id:'7',  name:'Oversized Blazer',        brand:'BrimBT Studio',   slug:'oversized-blazer',        category:'clothing',   description:'Structured oversized blazer.',      price:265, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:3},{size:'M',stock:5},{size:'L',stock:4},{size:'XL',stock:2}],  rating:4.8, reviewCount:76,  isFeatured:false, isNew:false, createdAt:'2026-01-20' },
-  { id:'8',  name:'Woven Tote Bag',          brand:'BrimBT Studio',   slug:'woven-tote-bag',          category:'bags',       description:'Handwoven structured tote.',        price:134, badge:'new',  images:[{url:'',alt:''}], variants:[{size:'One Size',stock:12}],                                                     rating:4.5, reviewCount:34,  isFeatured:false, isNew:true,  createdAt:'2026-01-22' },
-  { id:'9',  name:'Gold Chain Necklace',     brand:'BrimBT Studio',   slug:'gold-chain-necklace',     category:'accessories',description:'18k gold-plated chain necklace.',   price:79,  badge:null,   images:[{url:'',alt:''}], variants:[{size:'One Size',stock:20}],                                                     rating:4.9, reviewCount:91,  isFeatured:false, isNew:false, createdAt:'2026-01-24' },
-  { id:'10', name:'Seamless Bike Shorts',    brand:'BrimBT Studio',   slug:'seamless-bike-shorts',    category:'essentials', description:'High-waist seamless bike shorts.',  price:64,  originalPrice:85, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'XS',stock:8},{size:'S',stock:10},{size:'M',stock:7},{size:'L',stock:5}],  rating:4.6, reviewCount:112, isFeatured:false, isNew:false, createdAt:'2026-01-26' },
-  { id:'11', name:'Strappy Sandal',          brand:'BrimBT Footwear', slug:'strappy-sandal',          category:'footwear',   description:'Minimalist strappy flat sandal.',   price:118, badge:null,   images:[{url:'',alt:''}], variants:[{size:'36',stock:6},{size:'37',stock:8},{size:'38',stock:5},{size:'39',stock:4}], rating:4.4, reviewCount:29,  isFeatured:false, isNew:false, createdAt:'2026-01-28' },
-  { id:'12', name:'Knit Midi Dress',         brand:'BrimBT Studio',   slug:'knit-midi-dress',         category:'clothing',   description:'Fine-knit midi dress with slit.',   price:178, badge:'limited', images:[{url:'',alt:''}], variants:[{size:'XS',stock:2},{size:'S',stock:3},{size:'M',stock:2},{size:'L',stock:1}], rating:4.8, reviewCount:55,  isFeatured:false, isNew:false, createdAt:'2026-01-30' },
+  { id:'1',  name:'Silk Body Wrap Dress',    brand:'BrinmBT Studio',   slug:'silk-body-wrap-dress',    category:'clothing',   description:'Luxurious silk wrap dress.',        price:189, badge:'new',   images:[{url:'',alt:''}], variants:[{size:'XS',stock:4},{size:'S',stock:8},{size:'M',stock:6},{size:'L',stock:3}],   rating:4.9, reviewCount:124, isFeatured:true,  isNew:true,  createdAt:'2026-01-01' },
+  { id:'2',  name:'Cloud Runner Sneakers',   brand:'BrinmBT Footwear', slug:'cloud-runner-sneakers',   category:'footwear',   description:'Ultra-light sneakers.',             price:142, originalPrice:180, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'38',stock:5},{size:'39',stock:7},{size:'40',stock:4},{size:'41',stock:2}], rating:4.8, reviewCount:89,  isFeatured:true,  isNew:false, createdAt:'2026-01-05' },
+  { id:'3',  name:'Linen Wide Leg Set',      brand:'BrinmBT Studio',   slug:'linen-wide-leg-set',      category:'clothing',   description:'Breathable linen co-ord set.',      price:224, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:6},{size:'M',stock:9},{size:'L',stock:5},{size:'XL',stock:3}],  rating:4.7, reviewCount:67,  isFeatured:true,  isNew:false, createdAt:'2026-01-10' },
+  { id:'4',  name:'Sculptured Heel Mule',    brand:'BrinmBT Footwear', slug:'sculptured-heel-mule',    category:'footwear',   description:'Architectural heel mule.',          price:165, badge:'hot',  images:[{url:'',alt:''}], variants:[{size:'36',stock:3},{size:'37',stock:5},{size:'38',stock:4},{size:'39',stock:6}], rating:4.9, reviewCount:102, isFeatured:true,  isNew:false, createdAt:'2026-01-12' },
+  { id:'5',  name:'Ribbed Bodysuit',         brand:'BrinmBT Studio',   slug:'ribbed-bodysuit',         category:'clothing',   description:'Seamless ribbed bodysuit.',         price:89,  badge:'new',  images:[{url:'',alt:''}], variants:[{size:'XS',stock:6},{size:'S',stock:10},{size:'M',stock:8},{size:'L',stock:4}],  rating:4.6, reviewCount:58,  isFeatured:false, isNew:true,  createdAt:'2026-01-15' },
+  { id:'6',  name:'Platform Chelsea Boot',   brand:'BrinmBT Footwear', slug:'platform-chelsea-boot',   category:'footwear',   description:'Chunky platform Chelsea boot.',     price:198, badge:null,   images:[{url:'',alt:''}], variants:[{size:'37',stock:4},{size:'38',stock:6},{size:'39',stock:5},{size:'40',stock:3}], rating:4.7, reviewCount:43,  isFeatured:false, isNew:false, createdAt:'2026-01-18' },
+  { id:'7',  name:'Oversized Blazer',        brand:'BrinmBT Studio',   slug:'oversized-blazer',        category:'clothing',   description:'Structured oversized blazer.',      price:265, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:3},{size:'M',stock:5},{size:'L',stock:4},{size:'XL',stock:2}],  rating:4.8, reviewCount:76,  isFeatured:false, isNew:false, createdAt:'2026-01-20' },
+  { id:'8',  name:'Woven Tote Bag',          brand:'BrinmBT Studio',   slug:'woven-tote-bag',          category:'bags',       description:'Handwoven structured tote.',        price:134, badge:'new',  images:[{url:'',alt:''}], variants:[{size:'One Size',stock:12}],                                                     rating:4.5, reviewCount:34,  isFeatured:false, isNew:true,  createdAt:'2026-01-22' },
+  { id:'9',  name:'Gold Chain Necklace',     brand:'BrinmBT Studio',   slug:'gold-chain-necklace',     category:'accessories',description:'18k gold-plated chain necklace.',   price:79,  badge:null,   images:[{url:'',alt:''}], variants:[{size:'One Size',stock:20}],                                                     rating:4.9, reviewCount:91,  isFeatured:false, isNew:false, createdAt:'2026-01-24' },
+  { id:'10', name:'Seamless Bike Shorts',    brand:'BrinmBT Studio',   slug:'seamless-bike-shorts',    category:'essentials', description:'High-waist seamless bike shorts.',  price:64,  originalPrice:85, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'XS',stock:8},{size:'S',stock:10},{size:'M',stock:7},{size:'L',stock:5}],  rating:4.6, reviewCount:112, isFeatured:false, isNew:false, createdAt:'2026-01-26' },
+  { id:'11', name:'Strappy Sandal',          brand:'BrinmBT Footwear', slug:'strappy-sandal',          category:'footwear',   description:'Minimalist strappy flat sandal.',   price:118, badge:null,   images:[{url:'',alt:''}], variants:[{size:'36',stock:6},{size:'37',stock:8},{size:'38',stock:5},{size:'39',stock:4}], rating:4.4, reviewCount:29,  isFeatured:false, isNew:false, createdAt:'2026-01-28' },
+  { id:'12', name:'Knit Midi Dress',         brand:'BrinmBT Studio',   slug:'knit-midi-dress',         category:'clothing',   description:'Fine-knit midi dress with slit.',   price:178, badge:'limited', images:[{url:'',alt:''}], variants:[{size:'XS',stock:2},{size:'S',stock:3},{size:'M',stock:2},{size:'L',stock:1}], rating:4.8, reviewCount:55,  isFeatured:false, isNew:false, createdAt:'2026-01-30' },
 ]
 
 // ── 2. FILTER CONSTANTS ────────────────────────────────────
@@ -422,7 +422,7 @@ function SortBar({ sort, onSort, showMobileFilters, activeFilterCount }: SortBar
 function PageHeader({ title, count }: { title: string; count: number }) {
   return (
     <div className="border-b border-brand-accent/12 mb-12 pb-10">
-      <p className="eyebrow mb-3">BrimBT Design</p>
+      <p className="eyebrow mb-3">BrinmBT Design</p>
       <div className="flex items-end justify-between">
         <h1 className="font-display text-[clamp(36px,5vw,64px)] font-light text-brand-white leading-none">
           {title}
@@ -435,156 +435,185 @@ function PageHeader({ title, count }: { title: string; count: number }) {
   )
 }
 
-// ── 9. MAIN PAGE ───────────────────────────────────────────
-
 const PAGE_SIZE = 8
 
-export default function ProductsPage() {
-  const router       = useSearchParams()
-  const [filters, setFilters]             = useState<ProductFilters>(DEFAULT_FILTERS)
-  const [page, setPage]                   = useState(1)
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
-  const [loading, setLoading]             = useState(false)
+// ── 10. MOBILE FILTERS DRAWER ──────────────────────────────
 
-  // Count active filters for badges
+function MobileFiltersDrawer({
+  isOpen,
+  onClose,
+  filters,
+  onChange,
+  onClear,
+  totalActive,
+}: {
+  isOpen:       boolean
+  onClose:      () => void
+  filters:      ProductFilters
+  onChange:     (f: ProductFilters) => void
+  onClear:      () => void
+  totalActive:  number
+}) {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-brand-black/50 z-40 lg:hidden"
+            onClick={onClose}
+          />
+          <motion.div
+            initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
+            transition={{ type: 'tween', duration: 0.32, ease: 'easeInOut' }}
+            className="fixed top-0 left-0 h-full w-80 bg-brand-black border-r border-brand-accent/20 z-50 overflow-y-auto lg:hidden"
+          >
+            <div className="flex items-center justify-between px-6 py-5 border-b border-brand-accent/15">
+              <span className="text-[11px] tracking-[0.25em] uppercase text-brand-white font-medium">Filters</span>
+              <button onClick={onClose} className="text-brand-gray hover:text-brand-white transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="px-6 py-4">
+              <FilterSidebar
+                filters={filters}
+                onChange={onChange}
+                onClear={onClear}
+                totalActive={totalActive}
+              />
+            </div>
+            <div className="px-6 py-5 border-t border-brand-accent/15 sticky bottom-0 bg-brand-black">
+              <button
+                onClick={onClose}
+                className="btn-primary w-full py-3.5"
+              >
+                Show {totalActive > 0 ? 'Filtered' : 'All'} Products
+              </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// ── 11. INNER PAGE (uses useSearchParams) ─────────────────
+
+function ProductsPageInner() {
+  const searchParams = useSearchParams()
+  const [filters, setFilters] = useState<ProductFilters>(() => {
+    const cat   = searchParams?.get('category') as ProductFilters['category'] | null
+    const badge = searchParams?.get('badge')
+    return {
+      ...DEFAULT_FILTERS,
+      category: cat ?? DEFAULT_FILTERS.category,
+      badge:    badge ?? DEFAULT_FILTERS.badge,
+    }
+  })
+  const [page,              setPage]              = useState(1)
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
   const activeFilterCount = useMemo(() => {
     let count = 0
-    if (filters.category !== 'all')       count++
-    if (filters.priceRange[1] < 500)      count++
-    if (filters.sizes.length > 0)         count += filters.sizes.length
+    if (filters.category !== 'all')             count++
+    if (filters.priceRange[1] < 500)            count++
+    if (filters.sizes.length > 0)               count += filters.sizes.length
     if (filters.badge && filters.badge !== 'all') count++
     return count
-}, [filters])
+  }, [filters])
 
-  // Apply filters + sort to all products
   const filteredProducts = useMemo(
     () => applyFilters(ALL_PRODUCTS, filters),
     [filters]
   )
 
-  // Paginate
-  const visibleProducts = filteredProducts.slice(0, page * PAGE_SIZE)
-  const hasMore         = visibleProducts.length < filteredProducts.length
+  const pageTitle = useMemo(() => {
+    if (filters.category !== 'all') {
+      return filters.category.charAt(0).toUpperCase() + filters.category.slice(1)
+    }
+    if (filters.badge && filters.badge !== 'all') {
+      return filters.badge === 'new' ? 'New Arrivals'
+        : filters.badge === 'sale' ? 'Sale'
+        : filters.badge === 'hot'  ? 'Hot Right Now'
+        : 'Limited Edition'
+    }
+    return 'All Products'
+  }, [filters.category, filters.badge])
 
-  const handleFilterChange = useCallback((newFilters: ProductFilters) => {
-    setFilters(newFilters)
-    setPage(1)   // reset to first page on filter change
-  }, [])
+  const paginatedProducts = filteredProducts.slice(0, page * PAGE_SIZE)
+  const hasMore           = paginatedProducts.length < filteredProducts.length
 
   const handleClearFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS)
     setPage(1)
   }, [])
 
-  const handleLoadMore = useCallback(() => {
-    setLoading(true)
-    // Simulate async fetch delay — replace with real API call later
-    setTimeout(() => {
-      setPage((p) => p + 1)
-      setLoading(false)
-    }, 600)
+  const handleFiltersChange = useCallback((f: ProductFilters) => {
+    setFilters(f)
+    setPage(1)
   }, [])
 
-  const sortLabel = SORT_OPTIONS.find((o) => o.value === filters.sort)?.label ?? ''
-
   return (
-    <div className="max-w-[1440px] mx-auto px-6 lg:px-15 py-16">
+    <div className="max-w-[1440px] mx-auto px-6 lg:px-15 py-10">
 
-      {/* Page Header */}
-      <PageHeader
-        title={
-          filters.category === 'all'
-            ? 'All Products'
-            : filters.category.charAt(0).toUpperCase() + filters.category.slice(1)
-        }
-        count={filteredProducts.length}
-      />
+      <PageHeader title={pageTitle} count={filteredProducts.length} />
 
-      <div className="flex gap-12">
+      <div className="flex gap-10">
 
-        {/* ── Desktop Sidebar ──────────────────────────── */}
+        {/* Desktop sidebar */}
         <div className="hidden lg:block">
           <FilterSidebar
             filters={filters}
-            onChange={handleFilterChange}
+            onChange={handleFiltersChange}
             onClear={handleClearFilters}
             totalActive={activeFilterCount}
           />
         </div>
 
-        {/* ── Product Area ──────────────────────────────── */}
+        {/* Product area */}
         <div className="flex-1 min-w-0">
-
-          {/* Sort bar */}
           <SortBar
             sort={filters.sort}
-            onSort={(sort) => handleFilterChange({ ...filters, sort })}
+            onSort={(sort) => handleFiltersChange({ ...filters, sort })}
             showMobileFilters={() => setMobileFiltersOpen(true)}
             activeFilterCount={activeFilterCount}
           />
 
-          {/* Active filter chips */}
-          <ActiveChips filters={filters} onChange={handleFilterChange} />
+          <ActiveChips filters={filters} onChange={handleFiltersChange} />
 
-          {/* Product Grid */}
           <ProductGrid
-            products={visibleProducts}
-            loading={false}
-            columns={3}
+            products={paginatedProducts}
+            columns={4}
             showResultCount
             totalCount={filteredProducts.length}
-            sortLabel={sortLabel}
+            sortLabel={SORT_OPTIONS.find((o) => o.value === filters.sort)?.label}
             emptyMessage="No products match your current filters. Try adjusting or clearing them."
             onClearFilters={handleClearFilters}
             hasMore={hasMore}
-            onLoadMore={handleLoadMore}
-            loadingMore={loading}
+            onLoadMore={() => setPage((p) => p + 1)}
           />
         </div>
       </div>
 
-      {/* ── Mobile Filters Drawer ─────────────────────── */}
-      <AnimatePresence>
-        {mobileFiltersOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{    opacity: 0 }}
-              className="fixed inset-0 bg-black/60 z-40 lg:hidden"
-              onClick={() => setMobileFiltersOpen(false)}
-            />
-            <motion.div
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{    x: '-100%' }}
-              transition={{ type: 'tween', duration: 0.32, ease: 'easeInOut' }}
-              className="fixed top-0 left-0 h-full w-80 bg-brand-black border-r border-brand-accent/20 z-50 overflow-y-auto lg:hidden"
-            >
-              <div className="flex items-center justify-between px-6 py-6 border-b border-brand-accent/15">
-                <span className="text-[11px] tracking-[0.25em] uppercase text-brand-white font-medium">
-                  Filters
-                </span>
-                <button
-                  onClick={() => setMobileFiltersOpen(false)}
-                  className="text-brand-gray hover:text-brand-white transition-colors"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="px-6 pb-10">
-                <FilterSidebar
-                  filters={filters}
-                  onChange={(f) => { handleFilterChange(f); setMobileFiltersOpen(false) }}
-                  onClear={() => { handleClearFilters(); setMobileFiltersOpen(false) }}
-                  totalActive={activeFilterCount}
-                />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-
+      {/* Mobile filters drawer */}
+      <MobileFiltersDrawer
+        isOpen={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        filters={filters}
+        onChange={handleFiltersChange}
+        onClear={handleClearFilters}
+        totalActive={activeFilterCount}
+      />
     </div>
+  )
+}
+
+// ── 12. PAGE EXPORT (Suspense boundary for useSearchParams) ──
+
+export default function ProductsPage() {
+  return (
+    <Suspense>
+      <ProductsPageInner />
+    </Suspense>
   )
 }
