@@ -6,6 +6,7 @@
    ============================================================ */
 
 import { useState, useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
@@ -15,6 +16,7 @@ import {
   Plus, Minus, Check,
 } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage, PRODUCT_IMAGES } from '@/lib/images'
 import type { Product, Review } from '@/types'
 import clsx from 'clsx'
 
@@ -261,13 +263,18 @@ function StarRating({ rating, size = 14 }: { rating: number; size?: number }) {
 }
 
 function ImagePlaceholder({ product }: { product: Product }) {
-  const emoji = product.category === 'footwear' ? '👟'
-    : product.category === 'bags' ? '👜'
-    : product.category === 'accessories' ? '💍'
-    : '👗'
+  const imgs = PRODUCT_IMAGES[product.slug] ?? []
+  const main = imgs[0] ?? getProductImage(product.slug, product.category, 0)
   return (
-    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-surface to-brand-surface-2">
-      <span className="text-[120px] opacity-[0.08] select-none font-display">{emoji}</span>
+    <div className="relative w-full h-full overflow-hidden">
+      <Image
+        src={main}
+        alt={product.name}
+        fill
+        sizes="(max-width:768px) 100vw, 50vw"
+        className="object-cover"
+        priority
+      />
     </div>
   )
 }
@@ -486,7 +493,13 @@ function RelatedProducts({ current }: { current: Product }) {
             <Reveal key={p.id} delay={i * 0.08}>
               <Link href={`/products/${p.slug}`} className="group block">
                 <div className="aspect-[3/4] bg-brand-surface-2 overflow-hidden mb-4 relative">
-                  <ImagePlaceholder product={p} />
+                  <Image
+                    src={getProductImage(p.slug, p.category, 0)}
+                    alt={p.name}
+                    fill
+                    sizes="25vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                   {p.badge && (
                     <span className={clsx(
                       'absolute top-3 left-3 text-[9px] font-medium tracking-[0.15em] uppercase px-2.5 py-1',
@@ -580,13 +593,26 @@ export default function ProductDetailPage() {
           {/* ── Images ───────────────────────────────────── */}
           <div className="grid grid-cols-[1fr_1fr] gap-3">
             {/* Main large image */}
-            <div className="col-span-2 aspect-[4/5] overflow-hidden shadow-brand">
-              <ImagePlaceholder product={product} />
+            <div className="col-span-2 aspect-[4/5] overflow-hidden shadow-brand relative">
+              <Image
+                src={getProductImage(product.slug, product.category, 0)}
+                alt={product.name}
+                fill
+                priority
+                sizes="(max-width:1024px) 100vw, 55vw"
+                className="object-cover"
+              />
             </div>
             {/* Two smaller images */}
             {[1, 2].map((n) => (
-              <div key={n} className="aspect-square overflow-hidden shadow-brand">
-                <ImagePlaceholder product={product} />
+              <div key={n} className="aspect-square overflow-hidden shadow-brand relative">
+                <Image
+                  src={getProductImage(product.slug, product.category, n)}
+                  alt={`${product.name} view ${n + 1}`}
+                  fill
+                  sizes="(max-width:1024px) 50vw, 27vw"
+                  className="object-cover hover:scale-105 transition-transform duration-500"
+                />
               </div>
             ))}
           </div>

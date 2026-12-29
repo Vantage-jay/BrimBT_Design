@@ -6,6 +6,7 @@
    ============================================================ */
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -13,6 +14,7 @@ import {
   CreditCard, Truck, MapPin, ArrowLeft,
 } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage } from '@/lib/images'
 import type { Address } from '@/types'
 import clsx from 'clsx'
 
@@ -150,10 +152,14 @@ function OrderSummary() {
         ) : items.map((item) => (
           <div key={`${item.product.id}-${item.selectedSize}`} className="flex gap-3">
             {/* Thumbnail */}
-            <div className="w-14 h-16 flex-shrink-0 bg-gradient-to-br from-[#161412] to-[#221e1a] flex items-center justify-center">
-              <span className="text-xl opacity-10 font-display">
-                {item.product.category === 'footwear' ? '👟' : '👗'}
-              </span>
+            <div className="w-14 h-16 flex-shrink-0 overflow-hidden relative">
+              <Image
+                src={getProductImage(item.product.slug, item.product.category)}
+                alt={item.product.name}
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[12px] text-brand-white leading-snug truncate font-display">

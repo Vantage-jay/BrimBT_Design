@@ -6,8 +6,10 @@
    ============================================================ */
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
+import { TEAM_IMAGES } from '@/lib/images'
 
 function Reveal({ children, delay = 0, className = '' }: {
   children: React.ReactNode; delay?: number; className?: string
@@ -28,16 +30,22 @@ export default function AboutPage() {
     <div>
 
       {/* ── Hero ─────────────────────────────────────────── */}
-      <section className="min-h-[60vh] flex flex-col justify-end px-6 lg:px-15 pb-20 relative overflow-hidden bg-gradient-to-br from-[#1c1611] via-[#0a0a0a] to-[#0a0a0a]">
-        <span aria-hidden className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[20vw] font-semibold text-brand-accent/[0.03] leading-none select-none pointer-events-none whitespace-nowrap">
-          BRIMBT
-        </span>
+      <section className="relative min-h-[60vh] flex flex-col justify-end px-6 lg:px-15 pb-20 overflow-hidden">
+        <Image
+          src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1600&q=85"
+          alt="BrimBT Design — About"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         <div className="relative z-10 max-w-3xl">
           <motion.p className="eyebrow mb-4" initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2, duration:0.6 }}>
             Our Story
           </motion.p>
           <motion.h1
-            className="font-display text-[clamp(40px,6vw,88px)] font-light text-brand-white leading-[1.05]"
+            className="font-display text-[clamp(40px,6vw,88px)] font-light text-white leading-[1.05]"
             initial={{ opacity:0, y:30 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.4, duration:0.8, ease:[0.22,1,0.36,1] }}
           >
             Where <em className="italic text-brand-accent">Confidence</em><br />
@@ -49,12 +57,21 @@ export default function AboutPage() {
       {/* ── Origin Story ──────────────────────────────────── */}
       <section className="max-w-[1440px] mx-auto px-6 lg:px-15 py-24 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
         <Reveal>
+          <div className="relative aspect-[4/5] overflow-hidden shadow-brand">
+            <Image
+              src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=85"
+              alt="BrimBT Design craft"
+              fill
+              sizes="(max-width:1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
+        </Reveal>
+        <Reveal delay={0.15}>
           <p className="eyebrow mb-4">How It Started</p>
           <h2 className="font-display text-[clamp(32px,4vw,52px)] font-light text-brand-white leading-tight mb-8">
             Born from a belief that <em className="italic text-brand-accent">what you wear</em> shapes how you move through the world.
           </h2>
-        </Reveal>
-        <Reveal delay={0.15}>
           <p className="text-[14px] text-brand-gray leading-[2] mb-6">
             BrimBT Design was founded with a single conviction — that clothing is not just fabric, it is armour. It is the first thing you put on in the morning and the last thing you take off at night. It shapes your posture, your confidence, and your presence in every room you walk into.
           </p>
@@ -123,10 +140,14 @@ export default function AboutPage() {
           ].map((member, i) => (
             <Reveal key={member.name} delay={i * 0.08}>
               <div className="group">
-                <div className="aspect-[3/4] bg-gradient-to-br from-[#161412] to-[#221e1a] flex items-center justify-center mb-4 border border-brand-accent/10 group-hover:border-brand-accent/30 transition-colors">
-                  <span className="font-display text-4xl text-brand-accent/10 select-none">
-                    {member.name.split(' ').map((n) => n[0]).join('')}
-                  </span>
+                <div className="aspect-[3/4] overflow-hidden mb-4 border border-brand-accent/10 group-hover:border-brand-accent/30 transition-colors relative">
+                  <Image
+                    src={TEAM_IMAGES[i]}
+                    alt={member.name}
+                    fill
+                    sizes="(max-width:768px) 50vw, 25vw"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
                 <p className="font-display text-[16px] text-brand-white">{member.name}</p>
                 <p className="text-[11px] tracking-[0.15em] uppercase text-brand-gray mt-1">{member.role}</p>

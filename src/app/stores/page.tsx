@@ -6,9 +6,11 @@
    ============================================================ */
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { MapPin, Clock, Phone, ExternalLink } from 'lucide-react'
+import { STORE_IMAGES } from '@/lib/images'
 
 function Reveal({ children, delay = 0, className = '' }: {
   children: React.ReactNode; delay?: number; className?: string
@@ -115,9 +117,16 @@ export default function StoresPage() {
           {STORES.map((store, i) => (
             <Reveal key={store.city} delay={i * 0.1}>
               <div className="border border-brand-accent/15 shadow-brand hover:border-brand-accent/35 transition-colors h-full">
-                {/* Map placeholder */}
-                <div className="h-48 bg-gradient-to-br from-brand-surface-2 to-brand-cream flex items-center justify-center relative overflow-hidden">
-                  <span className="font-display text-[80px] opacity-[0.08] select-none">📍</span>
+                {/* Store image */}
+                <div className="h-48 overflow-hidden relative">
+                  <Image
+                    src={STORE_IMAGES[store.city] ?? STORE_IMAGES['New York']}
+                    alt={`BrimBT ${store.city} store`}
+                    fill
+                    sizes="(max-width:768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                   {store.flagship && (
                     <span className="absolute top-4 left-4 text-[9px] tracking-[0.2em] uppercase bg-brand-accent text-white px-3 py-1.5">
                       Flagship

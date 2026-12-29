@@ -6,12 +6,14 @@
    ============================================================ */
 
 import { useState, useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import {
   Package, Truck, CheckCircle2, Clock,
   ChevronDown, ChevronUp, Search, XCircle,
 } from 'lucide-react'
+import { getProductImage } from '@/lib/images'
 import clsx from 'clsx'
 
 // ── 1. TYPES ───────────────────────────────────────────────
@@ -185,8 +187,14 @@ function OrderCard({ order }: { order: Order }) {
                 <div className="space-y-4">
                   {order.items.map((item, i) => (
                     <div key={i} className="flex gap-4">
-                      <div className="w-14 h-16 flex-shrink-0 bg-brand-surface-2 flex items-center justify-center">
-                        <span className="text-xl opacity-30">{item.category==='footwear'?'👟':item.category==='bags'?'👜':'👗'}</span>
+                      <div className="w-14 h-16 flex-shrink-0 overflow-hidden relative">
+                        <Image
+                          src={getProductImage(item.name.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,''), item.category)}
+                          alt={item.name}
+                          fill
+                          sizes="56px"
+                          className="object-cover"
+                        />
                       </div>
                       <div className="flex-1">
                         <p className="text-[10px] tracking-[0.15em] uppercase text-brand-text-muted mb-0.5">{item.brand}</p>

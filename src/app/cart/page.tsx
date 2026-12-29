@@ -6,9 +6,11 @@
    ============================================================ */
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ShoppingBag, Trash2, Minus, Plus, ArrowRight, ArrowLeft, Lock } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage } from '@/lib/images'
 import type { CartItem } from '@/types'
 import clsx from 'clsx'
 
@@ -42,8 +44,14 @@ function CartRow({ item, index }: { item: CartItem; index: number }) {
     >
       {/* Image */}
       <Link href={`/products/${product.slug}`}>
-        <div className="w-22 h-28 bg-brand-surface-2 flex items-center justify-center overflow-hidden shadow-brand">
-          <span className="text-4xl opacity-[0.12] select-none">{emoji}</span>
+        <div className="w-22 h-28 overflow-hidden shadow-brand relative" style={{ width: '88px', height: '112px' }}>
+          <Image
+            src={getProductImage(product.slug, product.category)}
+            alt={product.name}
+            fill
+            sizes="88px"
+            className="object-cover"
+          />
         </div>
       </Link>
 
@@ -306,14 +314,20 @@ export default function CartPage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {[
-              { name: 'Gold Chain Necklace', brand: 'BrimBT Studio', price: 79, slug: 'gold-chain-necklace', emoji: '💍' },
-              { name: 'Woven Tote Bag', brand: 'BrimBT Studio', price: 134, slug: 'woven-tote-bag', emoji: '👜' },
-              { name: 'Ribbed Bodysuit', brand: 'BrimBT Studio', price: 89, slug: 'ribbed-bodysuit', emoji: '👗' },
-              { name: 'Strappy Sandal', brand: 'BrimBT Footwear', price: 118, slug: 'strappy-sandal', emoji: '👟' },
+              { name: 'Gold Chain Necklace', brand: 'BrimBT Studio',   price: 79,  slug: 'gold-chain-necklace', category: 'accessories' },
+              { name: 'Woven Tote Bag',       brand: 'BrimBT Studio',   price: 134, slug: 'woven-tote-bag',       category: 'bags'        },
+              { name: 'Ribbed Bodysuit',       brand: 'BrimBT Studio',   price: 89,  slug: 'ribbed-bodysuit',      category: 'clothing'    },
+              { name: 'Strappy Sandal',        brand: 'BrimBT Footwear', price: 118, slug: 'strappy-sandal',       category: 'footwear'    },
             ].map((p) => (
               <Link key={p.slug} href={`/products/${p.slug}`} className="group">
-                <div className="aspect-[3/4] bg-brand-surface-2 flex items-center justify-center mb-3 overflow-hidden">
-                  <span className="text-6xl opacity-[0.1] select-none group-hover:opacity-[0.15] transition-opacity">{p.emoji}</span>
+                <div className="aspect-[3/4] overflow-hidden mb-3 relative">
+                  <Image
+                    src={getProductImage(p.slug, p.category)}
+                    alt={p.name}
+                    fill
+                    sizes="25vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
                 <p className="text-[10px] tracking-[0.2em] uppercase text-brand-text-muted mb-1">{p.brand}</p>
                 <p className="font-display text-[15px] text-brand-black group-hover:text-brand-accent transition-colors mb-1">{p.name}</p>

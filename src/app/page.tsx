@@ -1,35 +1,37 @@
 'use client'
 
 /* ============================================================
-   BrimBT Design — Homepage (Light Theme)
+   BrimBT Design — Homepage
    File: src/app/page.tsx
    ============================================================ */
 
-import { useRef } from 'react'
+import { useState, useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
-import { ArrowRight, MoveRight } from 'lucide-react'
+import { ArrowRight, MoveRight, Heart } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage, CATEGORY_IMAGES, HERO_IMAGES } from '@/lib/images'
 import type { Product } from '@/types'
 
 // ── Mock Data ──────────────────────────────────────────────
 
 const FEATURED_PRODUCTS: Product[] = [
-  { id:'1', name:'Silk Body Wrap Dress',  brand:'BrimBT Studio',   slug:'silk-body-wrap-dress',  category:'clothing', description:'Luxurious silk wrap dress.',    price:189, badge:'new',  images:[{url:'',alt:''}], variants:[{size:'XS',stock:4},{size:'S',stock:8},{size:'M',stock:6},{size:'L',stock:3}],   rating:4.9, reviewCount:124, isFeatured:true, isNew:true,  createdAt:'2026-01-01' },
-  { id:'2', name:'Cloud Runner Sneakers', brand:'BrimBT Footwear', slug:'cloud-runner-sneakers', category:'footwear', description:'Ultra-light sneakers.',         price:142, originalPrice:180, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'38',stock:5},{size:'39',stock:7},{size:'40',stock:4},{size:'41',stock:2}], rating:4.8, reviewCount:89,  isFeatured:true, isNew:false, createdAt:'2026-01-05' },
-  { id:'3', name:'Linen Wide Leg Set',    brand:'BrimBT Studio',   slug:'linen-wide-leg-set',    category:'clothing', description:'Breathable linen co-ord set.',  price:224, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:6},{size:'M',stock:9},{size:'L',stock:5},{size:'XL',stock:3}],  rating:4.7, reviewCount:67,  isFeatured:true, isNew:false, createdAt:'2026-01-10' },
-  { id:'4', name:'Sculptured Heel Mule',  brand:'BrimBT Footwear', slug:'sculptured-heel-mule',  category:'footwear', description:'Architectural heel mule.',      price:165, badge:'hot',  images:[{url:'',alt:''}], variants:[{size:'36',stock:3},{size:'37',stock:5},{size:'38',stock:4},{size:'39',stock:6}], rating:4.9, reviewCount:102, isFeatured:true, isNew:false, createdAt:'2026-01-12' },
+  { id:'1', name:'Silk Body Wrap Dress',  brand:'BrimBT Studio',   slug:'silk-body-wrap-dress',  category:'clothing', description:'', price:189, badge:'new',  images:[{url:'',alt:''}], variants:[{size:'XS',stock:4},{size:'S',stock:8},{size:'M',stock:6},{size:'L',stock:3}],   rating:4.9, reviewCount:124, isFeatured:true, isNew:true,  createdAt:'2026-01-01' },
+  { id:'2', name:'Cloud Runner Sneakers', brand:'BrimBT Footwear', slug:'cloud-runner-sneakers', category:'footwear', description:'', price:142, originalPrice:180, badge:'sale', images:[{url:'',alt:''}], variants:[{size:'38',stock:5},{size:'39',stock:7},{size:'40',stock:4},{size:'41',stock:2}], rating:4.8, reviewCount:89,  isFeatured:true, isNew:false, createdAt:'2026-01-05' },
+  { id:'3', name:'Linen Wide Leg Set',    brand:'BrimBT Studio',   slug:'linen-wide-leg-set',    category:'clothing', description:'', price:224, badge:null,   images:[{url:'',alt:''}], variants:[{size:'S',stock:6},{size:'M',stock:9},{size:'L',stock:5},{size:'XL',stock:3}],  rating:4.7, reviewCount:67,  isFeatured:true, isNew:false, createdAt:'2026-01-10' },
+  { id:'4', name:'Sculptured Heel Mule',  brand:'BrimBT Footwear', slug:'sculptured-heel-mule',  category:'footwear', description:'', price:165, badge:'hot',  images:[{url:'',alt:''}], variants:[{size:'36',stock:3},{size:'37',stock:5},{size:'38',stock:4},{size:'39',stock:6}], rating:4.9, reviewCount:102, isFeatured:true, isNew:false, createdAt:'2026-01-12' },
 ]
 
 const CATEGORIES = [
-  { label:'Clothing & Bodywear', count:'148 pieces', href:'/products?category=clothing',   emoji:'👗' },
-  { label:'Footwear',            count:'84 pairs',   href:'/products?category=footwear',    emoji:'👟' },
-  { label:'Bags',                count:'52 styles',  href:'/products?category=bags',        emoji:'👜' },
-  { label:'Accessories',         count:'96 items',   href:'/products?category=accessories', emoji:'💍' },
-  { label:'Essentials',          count:'60 items',   href:'/products?category=essentials',  emoji:'🧦' },
+  { label:'Clothing & Bodywear', count:'148 pieces', href:'/products?category=clothing',   key:'clothing'    },
+  { label:'Footwear',            count:'84 pairs',   href:'/products?category=footwear',   key:'footwear'    },
+  { label:'Bags',                count:'52 styles',  href:'/products?category=bags',       key:'bags'        },
+  { label:'Accessories',         count:'96 items',   href:'/products?category=accessories',key:'accessories' },
+  { label:'Essentials',          count:'60 items',   href:'/products?category=essentials', key:'essentials'  },
 ]
 
-// ── Reveal ─────────────────────────────────────────────────
+// ── Helpers ────────────────────────────────────────────────
 
 function Reveal({ children, delay=0, className='' }: { children:React.ReactNode; delay?:number; className?:string }) {
   const ref    = useRef(null)
@@ -43,14 +45,10 @@ function Reveal({ children, delay=0, className='' }: { children:React.ReactNode;
   )
 }
 
-// ── Badge ──────────────────────────────────────────────────
-
-function Badge({ type }: { type: string }) {
+function BadgeLabel({ type }: { type: string }) {
   const styles: Record<string,string> = {
-    new:     'bg-brand-accent text-white',
-    sale:    'bg-red-500 text-white',
-    hot:     'bg-orange-500 text-white',
-    limited: 'bg-purple-600 text-white',
+    new:'bg-brand-accent text-white', sale:'bg-red-500 text-white',
+    hot:'bg-orange-500 text-white', limited:'bg-purple-600 text-white',
   }
   return (
     <span className={`absolute top-3 left-3 z-10 text-[9px] font-medium tracking-[0.15em] uppercase px-2.5 py-1 ${styles[type] ?? ''}`}>
@@ -59,32 +57,48 @@ function Badge({ type }: { type: string }) {
   )
 }
 
-// ── Product Card ───────────────────────────────────────────
+// ── Home Product Card ──────────────────────────────────────
 
 function ProductCard({ product, delay }: { product:Product; delay:number }) {
   const addItem      = useCartStore((s) => s.addItem)
+  const [wished, setWished] = useState(false)
   const firstVariant = product.variants[0]
 
   return (
     <Reveal delay={delay}>
       <div className="group cursor-pointer">
-        <div className="relative overflow-hidden aspect-[3/4] bg-brand-surface-2 mb-4 flex items-center justify-center">
-          {product.badge && <Badge type={product.badge} />}
-          <span className="text-6xl opacity-20 font-display select-none">
-            {product.category === 'footwear' ? '👟' : '👗'}
-          </span>
-          <div className="absolute inset-0 bg-brand-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
-          <motion.button
-            initial={{ y:16, opacity:0 }}
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-brand-black text-white text-[10px] font-medium tracking-[0.2em] uppercase px-6 py-2.5 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-brand"
-            onClick={() => addItem(product, firstVariant.size, 1)}
-          >
-            Quick Add
-          </motion.button>
-        </div>
+        <Link href={`/products/${product.slug}`}>
+          <div className="relative overflow-hidden aspect-[3/4] bg-brand-surface-2 mb-4">
+            {product.badge && <BadgeLabel type={product.badge} />}
+            <Image
+              src={getProductImage(product.slug, product.category)}
+              alt={product.name}
+              fill
+              sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-brand-black/15 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+            {/* Wishlist */}
+            <button
+              onClick={(e) => { e.preventDefault(); setWished(w => !w) }}
+              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-white"
+            >
+              <Heart size={13} className={wished ? 'text-red-500 fill-red-500' : 'text-brand-black'} />
+            </button>
+            {/* Quick Add */}
+            <button
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-brand-black text-white text-[10px] font-medium tracking-[0.2em] uppercase px-6 py-2.5 whitespace-nowrap opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 shadow-brand"
+              onClick={(e) => { e.preventDefault(); addItem(product, firstVariant.size, 1) }}
+            >
+              Quick Add
+            </button>
+          </div>
+        </Link>
         <div className="px-1">
           <p className="text-[10px] tracking-[0.2em] uppercase text-brand-text-muted mb-1">{product.brand}</p>
-          <p className="font-display text-[18px] text-brand-black mb-2 leading-tight">{product.name}</p>
+          <Link href={`/products/${product.slug}`}>
+            <p className="font-display text-[18px] text-brand-black mb-2 leading-tight hover:text-brand-accent transition-colors">{product.name}</p>
+          </Link>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-[15px] text-brand-black font-medium">${product.price}</span>
@@ -92,7 +106,7 @@ function ProductCard({ product, delay }: { product:Product; delay:number }) {
                 <span className="text-[12px] text-brand-text-muted line-through">${product.originalPrice}</span>
               )}
             </div>
-            <button className="w-7 h-7 rounded-full border border-brand-accent/30 flex items-center justify-center text-brand-text-muted hover:border-brand-accent hover:text-brand-accent transition-all text-sm">♡</button>
+            <span className="text-[11px] text-brand-text-muted">★ {product.rating}</span>
           </div>
           <div className="flex gap-1.5 mt-2">
             {product.variants.map((v) => (
@@ -112,12 +126,10 @@ function ProductCard({ product, delay }: { product:Product; delay:number }) {
 function Hero() {
   return (
     <section className="relative min-h-screen grid grid-cols-1 md:grid-cols-2 overflow-hidden -mt-[80px]">
-      {/* Left */}
-      <div className="flex flex-col justify-end px-6 lg:px-15 pb-20 pt-32 bg-brand-cream relative">
-        {/* Subtle pattern */}
+      {/* Left — text */}
+      <div className="flex flex-col justify-end px-6 lg:px-15 pb-20 pt-32 bg-brand-cream relative z-10">
         <div className="absolute inset-0 opacity-[0.03]"
           style={{ backgroundImage:'repeating-linear-gradient(45deg,#b8860b 0,#b8860b 1px,transparent 0,transparent 50%)', backgroundSize:'20px 20px' }} />
-
         <div className="relative z-10">
           <motion.p className="eyebrow mb-6" initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.3, duration:0.6 }}>
             New Collection — SS 2026
@@ -145,17 +157,31 @@ function Hero() {
         </div>
       </div>
 
-      {/* Right */}
+      {/* Right — real photo */}
       <motion.div
-        className="relative overflow-hidden bg-gradient-to-br from-brand-surface-2 to-brand-cream min-h-[50vh] md:min-h-0"
+        className="relative overflow-hidden min-h-[55vh] md:min-h-0"
         initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:1.2, delay:0.2 }}
       >
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-display text-[200px] font-semibold text-brand-accent/10 select-none leading-none tracking-tight">BT</span>
+        <Image
+          src={HERO_IMAGES.heroRight}
+          alt="BrimBT Design SS 2026 Collection"
+          fill
+          priority
+          sizes="(max-width:768px) 100vw, 50vw"
+          className="object-cover object-top"
+        />
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-black/30 via-transparent to-transparent" />
+        {/* Scroll indicator */}
+        <div className="absolute bottom-10 right-10 flex flex-col items-center gap-3 z-10">
+          <div className="w-px h-14 bg-gradient-to-b from-transparent to-white/60" />
+          <p className="text-[9px] tracking-[0.3em] uppercase text-white/60 [writing-mode:vertical-rl]">Scroll</p>
         </div>
-        <div className="absolute bottom-16 right-10 flex flex-col items-center gap-3">
-          <div className="w-px h-16 bg-gradient-to-b from-transparent to-brand-accent" />
-          <p className="text-[9px] tracking-[0.3em] uppercase text-brand-accent [writing-mode:vertical-rl]">Scroll</p>
+        {/* SS 2026 label */}
+        <div className="absolute top-8 left-8 z-10">
+          <span className="text-[9px] tracking-[0.3em] uppercase text-white/80 bg-black/30 backdrop-blur-sm px-3 py-2">
+            SS 2026
+          </span>
         </div>
       </motion.div>
     </section>
@@ -199,15 +225,21 @@ function Categories() {
           <Reveal key={cat.label} delay={i*0.08}
             className={`relative overflow-hidden group cursor-pointer ${i===0 ? 'row-span-2' : ''}`}>
             <Link href={cat.href} className="block w-full h-full">
-              <div className="w-full h-full bg-brand-surface-2 flex items-center justify-center transition-transform duration-700 group-hover:scale-[1.03]">
-                <span className="text-7xl opacity-30 select-none">{cat.emoji}</span>
+              <div className="relative w-full h-full overflow-hidden">
+                <Image
+                  src={CATEGORY_IMAGES[cat.key]}
+                  alt={cat.label}
+                  fill
+                  sizes="(max-width:768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
               </div>
               <div className="absolute inset-0 overlay-bottom" />
-              <div className="absolute bottom-6 left-6">
+              <div className="absolute bottom-6 left-6 z-10">
                 <p className="eyebrow mb-1.5">{cat.label}</p>
-                <p className="text-[11px] text-brand-text-muted">{cat.count}</p>
+                <p className="text-[11px] text-white/60">{cat.count}</p>
               </div>
-              <div className="absolute top-5 right-5 w-9 h-9 rounded-full border border-brand-accent/40 bg-brand-white/80 flex items-center justify-center text-brand-accent opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+              <div className="absolute top-5 right-5 w-9 h-9 rounded-full border border-white/40 bg-white/20 backdrop-blur-sm flex items-center justify-center text-white opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-10">
                 <ArrowRight size={14} />
               </div>
             </Link>
@@ -241,6 +273,59 @@ function FeaturedProducts() {
   )
 }
 
+// ── Editorial Strip ─────────────────────────────────────────
+// Three-panel full-bleed editorial row
+
+function EditorialStrip() {
+  const panels = [
+    {
+      img:   'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&q=80',
+      label: 'The Dress Edit',
+      sub:   'Silk & fluid silhouettes',
+      href:  '/products?category=clothing',
+    },
+    {
+      img:   'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700&q=80',
+      label: 'Street to Studio',
+      sub:   'Bodywear & basics',
+      href:  '/products?category=essentials',
+    },
+    {
+      img:   'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=700&q=80',
+      label: 'Step Up',
+      sub:   'Footwear collection',
+      href:  '/products?category=footwear',
+    },
+  ]
+  return (
+    <section className="bg-brand-black">
+      <div className="grid grid-cols-1 md:grid-cols-3">
+        {panels.map((p, i) => (
+          <Reveal key={p.label} delay={i * 0.12}>
+            <Link href={p.href} className="group block relative overflow-hidden aspect-[3/4]">
+              <Image
+                src={p.img}
+                alt={p.label}
+                fill
+                sizes="(max-width:768px) 100vw, 33vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="absolute bottom-8 left-8 z-10">
+                <p className="font-display text-2xl font-light text-white mb-1">{p.label}</p>
+                <p className="text-[11px] tracking-[0.2em] uppercase text-white/60">{p.sub}</p>
+              </div>
+              <div className="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/10 border border-white/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                <ArrowRight size={15} className="text-white" />
+              </div>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // ── Brand Statement ─────────────────────────────────────────
 
 function BrandStatement() {
@@ -267,6 +352,9 @@ function BrandStatement() {
               </div>
             ))}
           </div>
+          <Link href="/about" className="inline-flex items-center gap-2 mt-10 text-[11px] tracking-[0.18em] uppercase text-brand-accent border-b border-brand-accent/40 pb-0.5 hover:border-brand-accent transition-colors">
+            Our Story <ArrowRight size={12} />
+          </Link>
         </Reveal>
       </div>
     </section>
@@ -279,19 +367,29 @@ function PromoBanner() {
   return (
     <section className="section-pad bg-brand-surface">
       <Reveal>
-        <div className="relative overflow-hidden bg-brand-black px-12 lg:px-20 py-16 flex flex-col md:flex-row items-center justify-between gap-10">
-          <span aria-hidden className="absolute right-[-20px] top-1/2 -translate-y-1/2 font-display text-[180px] font-semibold text-brand-accent/[0.06] leading-none select-none pointer-events-none">BT</span>
-          <div className="relative z-10">
-            <p className="eyebrow mb-4">Limited Time Offer</p>
-            <h2 className="font-display text-[clamp(28px,4vw,52px)] font-light text-brand-white leading-[1.1] mb-3">
-              Summer <em className="italic text-brand-accent">Edit</em> —<br />Up to 40% Off
-            </h2>
-            <p className="text-[13px] text-brand-white/60 max-w-sm leading-[1.9]">
-              Refresh your wardrobe with our curated summer selection. Lightweight fabrics, bold silhouettes.
-            </p>
-          </div>
-          <div className="relative z-10 flex-shrink-0">
-            <Link href="/products?badge=sale" className="btn-primary">Shop Sale</Link>
+        <div className="relative overflow-hidden h-[420px] md:h-[360px]">
+          {/* Background image */}
+          <Image
+            src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1600&q=85"
+            alt="Summer Edit Sale"
+            fill
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-brand-black/60" />
+          <div className="relative z-10 h-full flex flex-col md:flex-row items-center justify-between gap-10 px-10 lg:px-16">
+            <div>
+              <p className="eyebrow mb-4">Limited Time Offer</p>
+              <h2 className="font-display text-[clamp(28px,4vw,52px)] font-light text-white leading-[1.1] mb-3">
+                Summer <em className="italic text-brand-accent">Edit</em> —<br />Up to 40% Off
+              </h2>
+              <p className="text-[13px] text-white/60 max-w-sm leading-[1.9]">
+                Refresh your wardrobe with our curated summer selection. Lightweight fabrics, bold silhouettes.
+              </p>
+            </div>
+            <div className="flex-shrink-0">
+              <Link href="/products?badge=sale" className="btn-primary">Shop Sale</Link>
+            </div>
           </div>
         </div>
       </Reveal>
@@ -331,6 +429,7 @@ export default function HomePage() {
       <Ticker />
       <Categories />
       <FeaturedProducts />
+      <EditorialStrip />
       <BrandStatement />
       <PromoBanner />
       <Newsletter />

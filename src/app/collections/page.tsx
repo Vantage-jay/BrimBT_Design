@@ -6,9 +6,11 @@
    ============================================================ */
 
 import { useState, useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { COLLECTION_IMAGES, LOOKBOOK_IMAGES } from '@/lib/images'
 import clsx from 'clsx'
 
 // ── 1. DATA ────────────────────────────────────────────────
@@ -116,19 +118,18 @@ function CollectionCard({ col, featured = false }: { col: typeof COLLECTIONS[0];
       className={clsx('relative overflow-hidden group', featured ? 'col-span-2 row-span-2' : '')}
     >
       <Link href={col.href} className="block w-full h-full">
-        {/* Background */}
-        <div className={clsx(
-          'w-full h-full min-h-[400px] bg-gradient-to-br flex items-center justify-center transition-transform duration-700',
-          col.bg,
-          hovered && 'scale-[1.03]'
-        )}>
-          <span className={clsx(
-            'font-display select-none opacity-[0.07] transition-opacity duration-500',
-            featured ? 'text-[200px]' : 'text-[120px]',
-            hovered && 'opacity-[0.12]'
-          )}>
-            {col.emoji}
-          </span>
+        {/* Background image */}
+        <div className="relative w-full h-full min-h-[400px] overflow-hidden">
+          <Image
+            src={COLLECTION_IMAGES[col.id] ?? COLLECTION_IMAGES.ss2026}
+            alt={col.title}
+            fill
+            sizes="(max-width:768px) 100vw, 50vw"
+            className={clsx(
+              'object-cover transition-transform duration-700',
+              hovered && 'scale-[1.04]'
+            )}
+          />
         </div>
 
         {/* Overlay */}
@@ -238,13 +239,15 @@ export default function CollectionsPage() {
             {LOOKBOOK_STORIES.map((story, i) => (
               <Reveal key={story.id} delay={i * 0.1}>
                 <Link href={`/products?story=${story.id}`} className="group block">
-                  <div className="aspect-[3/4] bg-gradient-to-br from-brand-surface-2 to-brand-cream mb-5 overflow-hidden relative">
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-[80px] opacity-[0.08] select-none group-hover:opacity-[0.14] transition-opacity duration-500">
-                        {story.emoji}
-                      </span>
-                    </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+                  <div className="aspect-[3/4] overflow-hidden mb-5 relative">
+                    <Image
+                      src={Object.values(LOOKBOOK_IMAGES)[i] ?? LOOKBOOK_IMAGES.morning}
+                      alt={story.title}
+                      fill
+                      sizes="(max-width:768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
                     <div className="absolute bottom-5 left-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-3 group-hover:translate-y-0">
                       <span className="text-[11px] tracking-[0.2em] uppercase text-white flex items-center gap-2">
                         Shop This Story <ArrowRight size={12} />

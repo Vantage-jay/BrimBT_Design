@@ -6,12 +6,14 @@
    ============================================================ */
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   User, Package, MapPin, Heart,
   ChevronRight, LogOut, Edit2, Plus, Trash2,
 } from 'lucide-react'
+import { getProductImage } from '@/lib/images'
 import clsx from 'clsx'
 
 // ── 1. TYPES ───────────────────────────────────────────────
@@ -265,10 +267,14 @@ function WishlistTab() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {wishlist.map((item) => (
             <div key={item.id} className="border border-brand-accent/15 hover:border-brand-accent/30 transition-colors">
-              <div className="aspect-[3/4] bg-gradient-to-br from-[#161412] to-[#221e1a] flex items-center justify-center">
-                <span className="text-5xl opacity-10 font-display">
-                  {item.category === 'footwear' ? '👟' : '👗'}
-                </span>
+              <div className="aspect-[3/4] overflow-hidden relative">
+                <Image
+                  src={getProductImage(item.slug, item.category)}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width:640px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
               </div>
               <div className="p-4">
                 <p className="text-[10px] tracking-[0.2em] uppercase text-brand-gray mb-1">{item.brand}</p>

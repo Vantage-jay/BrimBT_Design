@@ -6,6 +6,7 @@
    ============================================================ */
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { Download, Mail, ExternalLink } from 'lucide-react'
@@ -136,16 +137,40 @@ export default function PressPage() {
         <Reveal>
           <p className="eyebrow mb-8">As Seen In</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {PUBLICATIONS.map((pub, i) => (
-              <Reveal key={pub.name} delay={i * 0.06}>
-                <div className="border border-brand-accent/15 p-6 hover:border-brand-accent/35 transition-colors group shadow-brand">
-                  <p className="font-display text-[18px] text-brand-black/60 italic mb-4 group-hover:text-brand-black transition-colors">
-                    {pub.name}
-                  </p>
-                  <p className="text-[11px] text-brand-text-muted leading-relaxed italic">{pub.quote}</p>
-                </div>
-              </Reveal>
-            ))}
+            {PUBLICATIONS.map((pub, i) => {
+              const editorialImgs = [
+                'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=70',
+                'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&q=70',
+                'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=70',
+                'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=400&q=70',
+                'https://images.unsplash.com/photo-1594938298603-c8148c4b4057?w=400&q=70',
+                'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&q=70',
+                'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=70',
+                'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400&q=70',
+              ]
+              return (
+                <Reveal key={pub.name} delay={i * 0.06}>
+                  <div className="border border-brand-accent/15 overflow-hidden hover:border-brand-accent/35 transition-colors group shadow-brand">
+                    <div className="relative h-32 overflow-hidden">
+                      <Image
+                        src={editorialImgs[i % editorialImgs.length]}
+                        alt={pub.name}
+                        fill
+                        sizes="25vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-brand-black/40" />
+                      <p className="absolute inset-0 flex items-center justify-center font-display text-[18px] text-white italic">
+                        {pub.name}
+                      </p>
+                    </div>
+                    <div className="p-4">
+                      <p className="text-[11px] text-brand-text-muted leading-relaxed italic">{pub.quote}</p>
+                    </div>
+                  </div>
+                </Reveal>
+              )
+            })}
           </div>
         </Reveal>
       </div>

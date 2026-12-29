@@ -6,6 +6,7 @@
    ============================================================ */
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { Leaf, Recycle, Globe, Heart } from 'lucide-react'
@@ -67,10 +68,16 @@ export default function SustainabilityPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative min-h-[55vh] flex flex-col justify-end px-6 lg:px-15 pb-20 overflow-hidden bg-gradient-to-br from-[#0e1a14] to-[#0a0a0a]">
-        <span aria-hidden className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-display text-[18vw] font-semibold text-green-900/20 leading-none select-none pointer-events-none whitespace-nowrap">
-          EARTH
-        </span>
+      <section className="relative min-h-[55vh] flex flex-col justify-end px-6 lg:px-15 pb-20 overflow-hidden">
+        <Image
+          src="https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=1600&q=85"
+          alt="Sustainability"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/40 to-black/20" />
         <div className="relative z-10 max-w-3xl">
           <motion.p className="eyebrow mb-4" initial={{ opacity:0,y:16 }} animate={{ opacity:1,y:0 }} transition={{ delay:0.2 }}>
             Our Commitment

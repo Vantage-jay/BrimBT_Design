@@ -6,10 +6,12 @@
    ============================================================ */
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage } from '@/lib/images'
 import type { Product } from '@/types'
 import clsx from 'clsx'
 
@@ -115,10 +117,16 @@ function ProductImage({
         />
       </button>
 
-      {/* Image placeholder — replace with next/image when you have photos */}
-      <span className="text-7xl opacity-[0.07] font-display select-none pointer-events-none">
-        {product.category === 'footwear' ? '👟' : '👗'}
-      </span>
+      {/* Product image */}
+      <div className="relative w-full h-full overflow-hidden">
+        <Image
+          src={getProductImage(product.slug, product.category)}
+          alt={product.name}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      </div>
 
       {/* Hover overlay */}
       <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />

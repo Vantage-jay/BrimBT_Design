@@ -6,10 +6,12 @@
    ============================================================ */
 
 import { useRef } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Minus, Plus, ShoppingBag, ArrowRight, Trash2 } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
+import { getProductImage } from '@/lib/images'
 import type { CartItem } from '@/types'
 
 // ── 1. CONSTANTS ───────────────────────────────────────────
@@ -37,11 +39,15 @@ function CartItemRow({ item, index }: { item: CartItem; index: number }) {
       transition={{ duration: 0.28, delay: index * 0.04 }}
       className="flex gap-4 py-5 border-b border-brand-accent/10 last:border-0"
     >
-      {/* Image placeholder */}
-      <div className="w-20 h-24 flex-shrink-0 bg-gradient-to-br from-[#161412] to-[#221e1a] flex items-center justify-center">
-        <span className="text-3xl opacity-[0.08] font-display select-none">
-          {product.category === 'footwear' ? '👟' : '👗'}
-        </span>
+      {/* Image */}
+      <div className="w-20 h-24 flex-shrink-0 overflow-hidden relative">
+        <Image
+          src={getProductImage(product.slug, product.category)}
+          alt={product.name}
+          fill
+          sizes="80px"
+          className="object-cover"
+        />
       </div>
 
       {/* Info */}
