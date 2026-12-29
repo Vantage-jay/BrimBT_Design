@@ -146,7 +146,7 @@ function Hero() {
             initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.7, duration:0.7 }}>
             Precision-crafted bodywear, performance footwear, and elevated everyday essentials — designed for those who move with intention.
           </motion.p>
-          <motion.div className="mt-10 flex items-center gap-6"
+          <motion.div className="mt-10 flex flex-wrap items-center gap-4 md:gap-6"
             initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.9, duration:0.7 }}>
             <Link href="/products" className="btn-primary">Shop Collection</Link>
             <Link href="/collections" className="btn-ghost group">
@@ -159,7 +159,7 @@ function Hero() {
 
       {/* Right — real photo */}
       <motion.div
-        className="relative overflow-hidden min-h-[55vh] md:min-h-0"
+        className="relative overflow-hidden min-h-[60vw] md:min-h-0"
         initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:1.2, delay:0.2 }}
       >
         <Image

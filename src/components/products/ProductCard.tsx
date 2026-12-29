@@ -219,7 +219,7 @@ export default function ProductCard({
     : null
 
   return (
-    <div className={clsx('group', className)}>
+    <div className={clsx('group card-3d', className)}>
 
       {/* ── Image Block ──────────────────────────────────── */}
       <Link href={`/products/${product.slug}`} className="block">

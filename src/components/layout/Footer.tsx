@@ -144,7 +144,7 @@ export default function Footer() {
     <footer className="border-t border-brand-accent/20 bg-brand-surface">
 
       {/* ── Top Section ──────────────────────────────────── */}
-      <div className="max-w-[1440px] mx-auto px-15 pt-20 pb-14">
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-15 pt-20 pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr] gap-14">
 
           {/* Brand Column */}
@@ -210,7 +210,7 @@ export default function Footer() {
       <div className="border-t border-brand-accent/15" />
 
       {/* ── Bottom Bar ───────────────────────────────────── */}
-      <div className="max-w-[1440px] mx-auto px-15 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-6 lg:px-15 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
 
         {/* Copyright */}
         <p className="text-[12px] text-brand-text-secondary tracking-wide">

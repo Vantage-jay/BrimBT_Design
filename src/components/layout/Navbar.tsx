@@ -195,7 +195,7 @@ export default function Navbar() {
       <CustomCursor />
 
       <header className={clsx(
-        'fixed top-0 left-0 right-0 z-30 transition-all duration-400',
+        'fixed top-0 left-0 right-0 z-30 transition-all duration-400 overflow-x-hidden',
         scrolled
           ? 'bg-brand-white/95 backdrop-blur-md border-b border-brand-accent/15 shadow-brand py-4'
           : 'bg-brand-white/80 backdrop-blur-sm border-b border-brand-accent/8 py-6'
@@ -203,7 +203,7 @@ export default function Navbar() {
         <div className="max-w-[1440px] mx-auto px-6 lg:px-15 flex items-center justify-between">
 
           {/* Logo */}
-          <Link href="/" className="font-display text-2xl font-semibold tracking-[0.22em] text-brand-black uppercase z-10">
+          <Link href="/" className="font-display text-xl md:text-2xl font-semibold tracking-[0.22em] text-brand-black uppercase z-10 truncate max-w-[180px] md:max-w-none">
             Brim<span className="text-brand-accent">BT</span> Design
           </Link>
 
